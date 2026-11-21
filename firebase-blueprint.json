@@ -1,0 +1,563 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "GDPR-compliant user account metadata, subscription plan, and monthly AI invoice quota.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "plan": {
+          "type": "string",
+          "enum": ["free", "pro", "business", "gold"]
+        },
+        "stripeStatus": {
+          "type": "string",
+          "enum": ["none", "active", "past_due", "canceled", "trialing", "vip_override"]
+        },
+        "stripeCustomerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "stripeSubscriptionId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "monthlyInvoicesUsed": {
+          "type": "integer"
+        },
+        "usageMonth": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "goldOverageCapEur": {
+          "type": "number"
+        },
+        "vipCode": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "vipExpiresAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "vipQuotaLimit": {
+          "type": "integer"
+        },
+        "gdprConsent": {
+          "type": "boolean"
+        },
+        "gdprConsentAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "preferredCurrency": {
+          "type": "string",
+          "enum": ["EUR", "BRL", "USD", "GBP"]
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["pt", "fr", "en", "es"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "plan",
+        "stripeStatus",
+        "monthlyInvoicesUsed",
+        "usageMonth",
+        "gdprConsent",
+        "gdprConsentAt",
+        "preferredCurrency",
+        "preferredLanguage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Private user financial invoice or receipt with SHA-256 deduplication hash and tax breakdown.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "vendor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "invoiceNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "issueDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "type": {
+          "type": "string",
+          "enum": ["expense", "income"]
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["EUR", "BRL", "USD", "GBP"]
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "taxRate": {
+          "type": "number"
+        },
+        "taxAmount": {
+          "type": "number"
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "eurEquivalent": {
+          "type": "number"
+        },
+        "sha256Hash": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "paid", "reconciled"]
+        },
+        "source": {
+          "type": "string",
+          "enum": ["manual", "upload", "camera", "email"]
+        },
+        "itemsSummary": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "vendor",
+        "invoiceNumber",
+        "issueDate",
+        "type",
+        "category",
+        "currency",
+        "subtotal",
+        "taxRate",
+        "taxAmount",
+        "totalAmount",
+        "eurEquivalent",
+        "sha256Hash",
+        "status",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Inventory SKU linked to invoice purchases and sales with low-stock and expiry tracking.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sku": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "minStock": {
+          "type": "number"
+        },
+        "unitCost": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["EUR", "BRL", "USD", "GBP"]
+        },
+        "expiryDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "sku",
+        "name",
+        "category",
+        "quantity",
+        "minStock",
+        "unitCost",
+        "currency",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BankTransaction": {
+      "title": "BankTransaction",
+      "description": "Imported CSV/OFX bank transaction for native reconciliation against invoices.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "amount": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["EUR", "BRL", "USD", "GBP"]
+        },
+        "reconciled": {
+          "type": "boolean"
+        },
+        "matchedInvoiceId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "date",
+        "description",
+        "amount",
+        "currency",
+        "reconciled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AccountantShare": {
+      "title": "AccountantShare",
+      "description": "Read-only accountant invite token containing sanitized accounting snapshot for CSV/FEC export.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "accountantEmail": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "expiresAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "expiresAtTs": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ledgerJson": {
+          "type": "string",
+          "maxLength": 500000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "ownerLabel",
+        "active",
+        "ledgerJson",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VipKey": {
+      "title": "VipKey",
+      "description": "Admin-generated demo/VIP invite code granting temporary AI quota without Stripe card.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "daysValid": {
+          "type": "integer"
+        },
+        "maxQuota": {
+          "type": "integer"
+        },
+        "maxUses": {
+          "type": "integer"
+        },
+        "usedCount": {
+          "type": "integer"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "code",
+        "daysValid",
+        "maxQuota",
+        "maxUses",
+        "usedCount",
+        "active",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "GDPR-compliant metadata-only audit log entry (never stores private invoice contents).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "plan": {
+          "type": "string",
+          "enum": ["free", "pro", "business", "gold"]
+        },
+        "metadataSummary": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "action",
+        "plan",
+        "metadataSummary",
+        "createdAt"
+      ]
+    },
+    "StripeEvent": {
+      "title": "StripeEvent",
+      "description": "Server-only Stripe webhook idempotency ledger preventing duplicate billing state updates.",
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "processedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["eventId", "type", "processedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User account metadata, plan status, and monthly AI usage counter."
+    },
+    "/users/{userId}/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "Private financial invoices isolated strictly to the owning user."
+    },
+    "/users/{userId}/inventory/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Private inventory SKUs linked to purchases and sales."
+    },
+    "/users/{userId}/bankTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/BankTransaction" },
+      "description": "Private imported bank statement lines and reconciliation state."
+    },
+    "/accountantShares/{shareToken}": {
+      "schema": { "$ref": "#/entities/AccountantShare" },
+      "description": "Read-only accountant invite snapshots accessible via unguessable token."
+    },
+    "/vipKeys/{code}": {
+      "schema": { "$ref": "#/entities/VipKey" },
+      "description": "Promotional Demo/VIP keys created by the primary admin."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Metadata-only GDPR audit logs accessible to the primary admin."
+    },
+    "/stripeEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/StripeEvent" },
+      "description": "Server-only Stripe webhook idempotency records."
+    }
+  }
+}

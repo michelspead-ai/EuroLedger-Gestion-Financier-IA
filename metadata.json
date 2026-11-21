@@ -1,0 +1,6 @@
+{
+  "name": "EuroLedger — Gestão Financeira & Faturas IA",
+  "description": "SaaS europeu (RGPD / europe-west1) de gestão financeira, extração de faturas com IA, inventário, leitura de e-mails e exportação contábil FEC.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
